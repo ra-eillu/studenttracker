@@ -79,6 +79,21 @@ class Task(models.Model):
     def __str__(self):
         return self.title
 
+    def open_session(self):
+        """The currently running time entry, or None if the timer is stopped."""
+        for s in self.sessions.all():
+            if s.ended_at is None:
+                return s
+        return None
+
+    @property
+    def is_running(self):
+        return self.open_session() is not None
+
+    @property
+    def running_since(self):
+        s = self.open_session()
+        return s.started_at if s else None
 
 class TimeEntry(models.Model):
     """One start/stop work session on a task."""
